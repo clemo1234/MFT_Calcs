@@ -59,8 +59,13 @@ try:
             raise ValueError(f"Adjoint index: {mult_adjoint_idx} is not in range.")
     else:
         ADJOINT_REP = np.array(data[CONFIG]["ADJOINT_REP"])
+        if ADJOINT_REP.ndim > 1:
+            # e.g. 2_A7, G6: MULT_ADJOINT is false but the single adjoint is stored as [[...]]
+            ADJOINT_REP = ADJOINT_REP[0]
         try:
             adjoint_dim = data[CONFIG]["ADJOINT_DIMS"]
+            if isinstance(adjoint_dim, list):
+                adjoint_dim = adjoint_dim[0]
         except:
             print("!!!Warning: Adjoint Dimension Not Specified. Setting to 1!!!")
             adjoint_dim = 1

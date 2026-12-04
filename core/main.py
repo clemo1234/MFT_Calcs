@@ -16,6 +16,17 @@ F_Energy = (-dimension*c + dimension*t*(h - (1/2)*(dimension-1)*beta*t**3)
             + dimension*u*(k - (1/2)*(dimension-1)*gamma*u**3))
 
 
+# Search box for (h, k).  grad F = dimension * S @ r with S = Cov(chi_F/4, chi_A/adjoint_dim)
+# positive definite and r = (h - 2(d-1) beta t^3, k - 2(d-1) gamma u^3), so every stationary
+# point has |h| <= 2(d-1)|beta| t_max^3 and |k| <= 2(d-1)|gamma| u_max^3.  k must be allowed to
+# go negative: for gamma < 0 (and u > 0) the minimum sits at k < 0, which the old box (0, 50)^2 excluded.
+t_max = np.max(np.abs(np.real(FUNDAMENTAL_REP))) / 4
+u_max = np.max(np.abs(np.real(ADJOINT_REP))) / adjoint_dim
+def h_max(beta_val):
+    return 2*(dimension-1)*abs(beta_val)*t_max**3 + 1
+def k_max(gamma_val):
+    return 2*(dimension-1)*abs(gamma_val)*u_max**3 + 1
+
 F_func = sp.lambdify((h, k, beta, gamma), F_Energy, 'numpy')
 u_func = sp.lambdify((h, k), u, 'numpy')
 t_func = sp.lambdify((h, k), t, 'numpy')
@@ -49,7 +60,7 @@ def calc(beta_val, gamma_dense = True):
 
             result = differential_evolution(
                 f_to_minimize,
-                bounds=[(0, 50), (0, 50)],
+                bounds=[(-h_max(beta_val), h_max(beta_val)), (-k_max(gamma_val), k_max(gamma_val))],
                 strategy='best1bin',
                 maxiter=7000,
                 popsize=250,
